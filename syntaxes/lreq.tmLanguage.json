@@ -1,0 +1,45 @@
+{
+  "scopeName": "source.lreq",
+  "patterns": [
+    {
+      "begin": "\\bID:\\s*",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.control"
+        }
+      },
+      "end": "$",
+      "name": "meta.request.id",
+      "patterns": [
+        {
+          "match": "\\w+",
+          "name": "entity.name.function"
+        }
+      ]
+    },
+    {
+      "name": "keyword.control",
+      "match": "\\b(VARS|HOOKS|ID|H|M)\\b"
+    },
+    {
+      "name": "storage.type",
+      "match": "\\b(POST|GET|PUT|DELETE|PATCH)\\b"
+    },
+    {
+      "name": "variable.other",
+      "match": "\\$[\\w.]+"
+    },
+    {
+      "name": "string.quoted.double",
+      "begin": "\"",
+      "end": "\""
+    },
+    {
+      "name": "comment.line",
+      "match": "#.*$"
+    }
+  ],
+  "repository": {},
+  "fileTypes": ["lreq"],
+  "name": "lreq"
+}
