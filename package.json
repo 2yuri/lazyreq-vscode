@@ -70,6 +70,10 @@
         "command": "lazyreq.importCurl",
         "title": "LazyReq: Import from curl",
         "icon": "$(cloud-download)"
+      },
+      {
+        "command": "lazyreq.installCli",
+        "title": "LazyReq: Install / Update CLI"
       }
     ],
     "viewsContainers": {

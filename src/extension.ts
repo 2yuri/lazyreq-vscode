@@ -8,6 +8,7 @@ import {
   LreqSymbolProvider,
 } from "./language";
 import { LreqTreeProvider, RequestNode } from "./tree";
+import { checkCli } from "./updater";
 
 const output = vscode.window.createOutputChannel("LReq Runner");
 const SELECTOR = { language: "lazyreq" };
@@ -32,9 +33,16 @@ function runLazyreq(
 
   child.on("error", (err: NodeJS.ErrnoException) => {
     if (err.code === "ENOENT") {
-      vscode.window.showErrorMessage(
-        `lazyreq binary not found. Install it (github.com/2yuri/lazyreq) or set "lazyreq.path" in your settings.`
-      );
+      vscode.window
+        .showErrorMessage(
+          `lazyreq binary not found. Install it now, or set "lazyreq.path" in your settings.`,
+          "Install lazyreq"
+        )
+        .then((choice) => {
+          if (choice === "Install lazyreq") {
+            vscode.commands.executeCommand("lazyreq.installCli");
+          }
+        });
     } else {
       vscode.window.showErrorMessage(`Failed to run lazyreq: ${err.message}`);
     }
@@ -153,6 +161,14 @@ export function activate(context: vscode.ExtensionContext) {
       }
     )
   );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand("lazyreq.installCli", () =>
+      checkCli(context, true)
+    )
+  );
+  // Non-blocking daily check: alerts when the CLI is missing or outdated.
+  void checkCli(context, false);
 
   context.subscriptions.push(
     vscode.commands.registerCommand("lazyreq.importCurl", async () => {

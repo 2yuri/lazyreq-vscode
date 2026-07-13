@@ -4,6 +4,11 @@ All notable changes to the "Lazyreq" extension will be documented in this file.
 
 Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
 
+## [0.1.1]
+
+- CLI auto-install: detects a missing or outdated lazyreq binary, downloads the platform's artifact from GitHub releases into extension storage and points `lazyreq.path` at it ("LazyReq: Install / Update CLI")
+- Sloth activity-bar icon 🦥
+
 ## [0.1.0]
 
 - LazyReq sidebar: an activity-bar view of all `.lreq` files in the workspace and their requests — run, copy-as-curl, or jump to a request from the tree; shows each request's `DESCRIPTION:` line
