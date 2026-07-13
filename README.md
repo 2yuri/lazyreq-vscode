@@ -10,6 +10,9 @@ Run HTTP requests straight from `.lreq` files — the plain-text API collection 
 
 - **▶ Run Request** — a CodeLens above every request; the response streams into the "LReq Runner" output panel.
 - **$ Copy as curl** — generates the equivalent `curl` command (variables, auth hooks and signatures fully resolved) and copies it to your clipboard.
+- **LazyReq sidebar** — an activity-bar tab listing every `.lreq` file in your workspace with its requests; run or copy-as-curl straight from the tree, click to jump to the definition.
+- **IntelliSense** — completions for `$variables`, hooks, built-in functions, `$req.` targets, methods, header names and `file://`/`download://` prefixes; hover docs showing variable values and hook definitions; go-to-definition from `$hook` to its request; outline/breadcrumb symbols per request.
+- **Diagnostics as you type** — unknown variables/hooks/functions, malformed `H:`/`M:` lines, duplicate ids and missing method lines are underlined with the same rules the CLI enforces (bodies stay lenient, exactly like at run time).
 - **Syntax highlighting** for the whole `.lreq` format: sections, methods, variables, `$uuid()` / `$fuzz_str()` / `$fuzz_int()` / `$hmac()` function calls and `$$` escapes.
 
 ```lreq

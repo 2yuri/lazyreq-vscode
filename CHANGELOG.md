@@ -6,6 +6,10 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [0.1.0]
 
+- LazyReq sidebar: an activity-bar view of all `.lreq` files in the workspace and their requests — run, copy-as-curl, or jump to a request from the tree
+- IntelliSense: completions ($variables, hooks, functions, $req. targets, methods, headers, multipart prefixes), hovers, go-to-definition and document symbols
+- Live diagnostics matching the CLI's parser (strict URLs/headers, lenient bodies)
+
 - New "$ Copy as curl" CodeLens on every request — copies the generated curl command to the clipboard and shows it in the output panel
 - New `lazyreq.path` setting to point at the lazyreq binary; friendly error when the binary is missing
 - Works in Cursor / VSCodium / Windsurf (minimum VS Code engine lowered to 1.75, published to Open VSX)

@@ -1,7 +1,16 @@
 import * as vscode from "vscode";
 import { spawn } from "child_process";
+import {
+  computeDiagnostics,
+  LreqCompletionProvider,
+  LreqDefinitionProvider,
+  LreqHoverProvider,
+  LreqSymbolProvider,
+} from "./language";
+import { LreqTreeProvider, RequestNode } from "./tree";
 
 const output = vscode.window.createOutputChannel("LReq Runner");
+const SELECTOR = { language: "lazyreq" };
 
 function lazyreqBinary(): string {
   return (
@@ -14,7 +23,9 @@ function runLazyreq(
   args: string[],
   onDone: (code: number, stdout: string, stderr: string) => void
 ) {
-  const child = spawn(lazyreqBinary(), args, { shell: process.platform === "win32" });
+  const child = spawn(lazyreqBinary(), args, {
+    shell: process.platform === "win32",
+  });
 
   let stdout = "";
   let stderr = "";
@@ -34,18 +45,96 @@ function runLazyreq(
   child.on("close", (code) => onDone(code ?? 1, stdout, stderr));
 }
 
+/**
+ * Commands are invoked from CodeLenses with (id, filename) and from tree
+ * items with a RequestNode — accept both.
+ */
+function resolveTarget(
+  a: unknown,
+  b: unknown
+): { id: string; filename: string } | null {
+  if (typeof a === "string" && typeof b === "string") {
+    return { id: a, filename: b };
+  }
+  if (a instanceof RequestNode) {
+    return { id: a.request.id, filename: a.fileUri.fsPath };
+  }
+  return null;
+}
+
 export function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(
     vscode.languages.registerCodeLensProvider(
-      { language: "lazyreq" },
+      SELECTOR,
       new LreqCodeLensProvider()
+    ),
+    vscode.languages.registerCompletionItemProvider(
+      SELECTOR,
+      new LreqCompletionProvider(),
+      "$",
+      ".",
+      ":",
+      " "
+    ),
+    vscode.languages.registerHoverProvider(SELECTOR, new LreqHoverProvider()),
+    vscode.languages.registerDefinitionProvider(
+      SELECTOR,
+      new LreqDefinitionProvider()
+    ),
+    vscode.languages.registerDocumentSymbolProvider(
+      SELECTOR,
+      new LreqSymbolProvider()
     )
+  );
+
+  const diagnostics = vscode.languages.createDiagnosticCollection("lazyreq");
+  context.subscriptions.push(diagnostics);
+
+  const refreshDiagnostics = (doc: vscode.TextDocument) => {
+    if (doc.languageId === "lazyreq") {
+      diagnostics.set(doc.uri, computeDiagnostics(doc));
+    }
+  };
+
+  context.subscriptions.push(
+    vscode.workspace.onDidOpenTextDocument(refreshDiagnostics),
+    vscode.workspace.onDidChangeTextDocument((e) =>
+      refreshDiagnostics(e.document)
+    ),
+    vscode.workspace.onDidCloseTextDocument((doc) =>
+      diagnostics.delete(doc.uri)
+    )
+  );
+  vscode.workspace.textDocuments.forEach(refreshDiagnostics);
+
+  const tree = new LreqTreeProvider();
+  context.subscriptions.push(
+    vscode.window.createTreeView("lazyreqRequests", {
+      treeDataProvider: tree,
+      showCollapseAll: true,
+    }),
+    vscode.commands.registerCommand("lazyreq.refreshTree", () =>
+      tree.refresh()
+    )
+  );
+
+  const watcher = vscode.workspace.createFileSystemWatcher("**/*.lreq");
+  context.subscriptions.push(
+    watcher,
+    watcher.onDidCreate(() => tree.refresh()),
+    watcher.onDidDelete(() => tree.refresh()),
+    watcher.onDidChange(() => tree.refresh())
   );
 
   context.subscriptions.push(
     vscode.commands.registerCommand(
       "lazyreq.runRequest",
-      (id: string, filename: string) => {
+      (a?: unknown, b?: unknown) => {
+        const target = resolveTarget(a, b);
+        if (!target) {
+          return;
+        }
+        const { id, filename } = target;
         output.clear();
         output.show(true);
         output.appendLine(`Running request: ${id}\n`);
@@ -68,7 +157,12 @@ export function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(
     vscode.commands.registerCommand(
       "lazyreq.copyAsCurl",
-      (id: string, filename: string) => {
+      (a?: unknown, b?: unknown) => {
+        const target = resolveTarget(a, b);
+        if (!target) {
+          return;
+        }
+        const { id, filename } = target;
         runLazyreq([filename, id, "--curl"], async (code, stdout, stderr) => {
           if (code !== 0) {
             output.clear();

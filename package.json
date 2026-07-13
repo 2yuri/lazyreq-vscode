@@ -27,11 +27,14 @@
     "README.md",
     "LICENSE",
     "logo.png",
+    "media",
     "out",
     "package.json",
     "syntaxes"
   ],
-  "activationEvents": [],
+  "activationEvents": [
+    "onLanguage:lazyreq"
+  ],
   "main": "./out/extension.js",
   "contributes": {
     "languages": [
@@ -50,13 +53,65 @@
     "commands": [
       {
         "command": "lazyreq.runRequest",
-        "title": "Run Request"
+        "title": "Run Request",
+        "icon": "$(play)"
       },
       {
         "command": "lazyreq.copyAsCurl",
-        "title": "Copy as curl"
+        "title": "Copy as curl",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "lazyreq.refreshTree",
+        "title": "Refresh",
+        "icon": "$(refresh)"
       }
     ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "lazyreq-explorer",
+          "title": "LazyReq",
+          "icon": "media/lazyreq.svg"
+        }
+      ]
+    },
+    "views": {
+      "lazyreq-explorer": [
+        {
+          "id": "lazyreqRequests",
+          "name": "Requests",
+          "icon": "media/lazyreq.svg"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "lazyreqRequests",
+        "contents": "No .lreq files found in this workspace.\nCreate one to get started — requests defined in it will show up here."
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "lazyreq.refreshTree",
+          "when": "view == lazyreqRequests",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "lazyreq.runRequest",
+          "when": "view == lazyreqRequests && viewItem == lreqRequest",
+          "group": "inline@1"
+        },
+        {
+          "command": "lazyreq.copyAsCurl",
+          "when": "view == lazyreqRequests && viewItem == lreqRequest",
+          "group": "inline@2"
+        }
+      ]
+    },
     "configuration": {
       "title": "lazyreq",
       "properties": {
