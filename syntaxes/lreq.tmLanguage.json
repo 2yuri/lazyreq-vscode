@@ -12,18 +12,26 @@
       "name": "meta.request.id",
       "patterns": [
         {
-          "match": "\\w+",
+          "match": "[\\w-]+",
           "name": "entity.name.function"
         }
       ]
     },
     {
       "name": "keyword.control",
-      "match": "\\b(VARS|HOOKS|ID|H|M)\\b"
+      "match": "\\b(VARS|HOOKS|ID|DESCRIPTION|H|M)\\b"
     },
     {
       "name": "storage.type",
-      "match": "\\b(POST|GET|PUT|DELETE|PATCH)\\b"
+      "match": "\\b(POST|GET|PUT|DELETE|PATCH|HEAD|OPTIONS)\\b"
+    },
+    {
+      "name": "constant.character.escape",
+      "match": "\\$\\$"
+    },
+    {
+      "name": "support.function",
+      "match": "\\$(uuid|fuzz_str|fuzz_int|hmac)(?=\\()"
     },
     {
       "name": "variable.other",

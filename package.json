@@ -7,21 +7,34 @@
   "displayName": "lazyreq",
   "publisher": "Lazyreq",
   "description": "Simplify HTTP Requests",
-  "version": "0.0.6",
+  "version": "0.1.1",
+  "license": "MIT",
   "icon": "logo.png",
   "engines": {
-    "vscode": "^1.100.0"
+    "vscode": "^1.75.0"
   },
   "categories": [
     "Other"
   ],
+  "keywords": [
+    "http",
+    "rest",
+    "api",
+    "curl",
+    "client"
+  ],
   "files": [
     "README.md",
+    "LICENSE",
+    "logo.png",
+    "media",
     "out",
     "package.json",
     "syntaxes"
   ],
-  "activationEvents": [],
+  "activationEvents": [
+    "onLanguage:lazyreq"
+  ],
   "main": "./out/extension.js",
   "contributes": {
     "languages": [
@@ -40,9 +53,89 @@
     "commands": [
       {
         "command": "lazyreq.runRequest",
-        "title": "Run Request"
+        "title": "Run Request",
+        "icon": "$(play)"
+      },
+      {
+        "command": "lazyreq.copyAsCurl",
+        "title": "Copy as curl",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "lazyreq.refreshTree",
+        "title": "Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "lazyreq.importCurl",
+        "title": "LazyReq: Import from curl",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "lazyreq.installCli",
+        "title": "LazyReq: Install / Update CLI"
       }
     ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "lazyreq-explorer",
+          "title": "LazyReq",
+          "icon": "media/lazyreq.svg"
+        }
+      ]
+    },
+    "views": {
+      "lazyreq-explorer": [
+        {
+          "id": "lazyreqRequests",
+          "name": "Requests",
+          "icon": "media/lazyreq.svg"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "lazyreqRequests",
+        "contents": "No .lreq files found in this workspace.\nCreate one to get started — requests defined in it will show up here."
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "lazyreq.importCurl",
+          "when": "view == lazyreqRequests",
+          "group": "navigation@1"
+        },
+        {
+          "command": "lazyreq.refreshTree",
+          "when": "view == lazyreqRequests",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "lazyreq.runRequest",
+          "when": "view == lazyreqRequests && viewItem == lreqRequest",
+          "group": "inline@1"
+        },
+        {
+          "command": "lazyreq.copyAsCurl",
+          "when": "view == lazyreqRequests && viewItem == lreqRequest",
+          "group": "inline@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "lazyreq",
+      "properties": {
+        "lazyreq.path": {
+          "type": "string",
+          "default": "lazyreq",
+          "description": "Path to the lazyreq binary. Defaults to `lazyreq` on your PATH."
+        }
+      }
+    },
     "grammars": [
       {
         "language": "lazyreq",
@@ -58,15 +151,19 @@
     "pretest": "npm run compile && npm run lint",
     "lint": "eslint src",
     "test": "vscode-test",
-    "deploy": "vsce package"
+    "deploy": "vsce package",
+    "publish:vscode": "vsce publish",
+    "publish:openvsx": "ovsx publish"
   },
   "devDependencies": {
-    "@types/vscode": "^1.100.0",
+    "@types/vscode": "^1.75.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "20.x",
     "@typescript-eslint/eslint-plugin": "^8.31.1",
     "@typescript-eslint/parser": "^8.31.1",
+    "@vscode/vsce": "^3.3.2",
     "eslint": "^9.25.1",
+    "ovsx": "^0.10.1",
     "typescript": "^5.8.3",
     "@vscode/test-cli": "^0.0.10",
     "@vscode/test-electron": "^2.5.2"
