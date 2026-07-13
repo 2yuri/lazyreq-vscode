@@ -8,6 +8,7 @@
   "publisher": "Lazyreq",
   "description": "Simplify HTTP Requests",
   "version": "0.1.0",
+  "license": "MIT",
   "icon": "logo.png",
   "engines": {
     "vscode": "^1.75.0"

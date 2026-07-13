@@ -1,23 +1,63 @@
-# Lazyreq
+<p align="center">
+  <img src="logo.png" alt="lazyreq" width="120" />
+</p>
+
+<h1 align="center">Lazyreq for VS Code & Cursor</h1>
+
+Run HTTP requests straight from `.lreq` files — the plain-text API collection format of the [lazyreq CLI](https://github.com/2yuri/lazyreq).
 
 ## Features
 
-With Lazyreq, you can easily create and run HTTP requests in your VS Code editor.
+- **▶ Run Request** — a CodeLens above every request; the response streams into the "LReq Runner" output panel.
+- **$ Copy as curl** — generates the equivalent `curl` command (variables, auth hooks and signatures fully resolved) and copies it to your clipboard.
+- **Syntax highlighting** for the whole `.lreq` format: sections, methods, variables, `$uuid()` / `$fuzz_str()` / `$fuzz_int()` / `$hmac()` function calls and `$$` escapes.
 
-- Simplify your HTTP requests by using variables and hooks.
-- Run your requests with a single click.
-- Copy any request as a ready-to-paste `curl` command.
-- Save your requests as .lreq files.
-- Built-in functions in your requests: `$uuid()`, `$fuzz_str(len)`, `$fuzz_int(min, max)` and `$hmac(data, key)` for signing bodies.
+```lreq
+VARS
+  baseURL = http://localhost:8080
+
+HOOKS
+  login = $req.login 30
+
+ID: login                        ◀ ▶ Run Request | $ Copy as curl
+POST $baseURL/login
+H: Content-Type = application/json
+{ "email": "hello@yuri.dev", "password": "hunter2" }
+
+ID: me                           ◀ ▶ Run Request | $ Copy as curl
+GET $baseURL/users/me
+H: Authorization = Bearer $login.token
+```
 
 ## Requirements
 
-The extension runs the [`lazyreq`](https://github.com/2yuri/lazyreq) CLI. Install it and make sure it is on your `PATH`, or point the `lazyreq.path` setting at the binary.
+The extension runs the [`lazyreq`](https://github.com/2yuri/lazyreq) CLI:
 
-## Cursor / VSCodium / Windsurf
+1. Install it — download a binary from the [releases page](https://github.com/2yuri/lazyreq/releases) or `cargo install --git https://github.com/2yuri/lazyreq`.
+2. Make sure it's on your `PATH`, **or** set the `lazyreq.path` setting to the binary's absolute path.
 
-The extension works unchanged in Cursor and other VS Code forks — install it from the Open VSX marketplace (search for "lazyreq"), or download the `.vsix` from the releases page and use "Install from VSIX".
+## Installing the extension
+
+- **VS Code**: search for "lazyreq" in the Extensions panel ([Marketplace](https://marketplace.visualstudio.com/items?itemName=Lazyreq.lazyreq)).
+- **Cursor / VSCodium / Windsurf**: search for "lazyreq" on their marketplace (Open VSX), or download the `.vsix` from releases and use `Extensions → ⋯ → Install from VSIX`.
 
 ## Settings
 
-- `lazyreq.path` — path to the lazyreq binary (defaults to `lazyreq` on your `PATH`).
+| Setting | Default | Description |
+|---|---|---|
+| `lazyreq.path` | `lazyreq` | Path to the lazyreq binary. Set an absolute path if the binary isn't on the `PATH` your editor sees. |
+
+## Development
+
+```sh
+pnpm install
+pnpm run watch          # compile on save; press F5 to launch the extension host
+pnpm run lint
+pnpm run deploy         # package a .vsix
+```
+
+Publishing goes to both marketplaces: `pnpm run publish:vscode` (VS Code Marketplace, needs a `vsce` PAT) and `pnpm run publish:openvsx` (Open VSX, needs an [open-vsx.org](https://open-vsx.org) token).
+
+## License
+
+[MIT](LICENSE)
