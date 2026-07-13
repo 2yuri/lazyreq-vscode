@@ -6,7 +6,8 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [0.1.0]
 
-- LazyReq sidebar: an activity-bar view of all `.lreq` files in the workspace and their requests — run, copy-as-curl, or jump to a request from the tree
+- LazyReq sidebar: an activity-bar view of all `.lreq` files in the workspace and their requests — run, copy-as-curl, or jump to a request from the tree; shows each request's `DESCRIPTION:` line
+- Import from curl: sidebar button / command palette entry that converts a pasted curl command into a request block in the open `.lreq` file
 - IntelliSense: completions ($variables, hooks, functions, $req. targets, methods, headers, multipart prefixes), hovers, go-to-definition and document symbols
 - Live diagnostics matching the CLI's parser (strict URLs/headers, lenient bodies)
 

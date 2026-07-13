@@ -25,12 +25,19 @@ export class RequestNode extends vscode.TreeItem {
     public readonly request: RequestDef
   ) {
     super(request.id, vscode.TreeItemCollapsibleState.None);
-    this.description = request.method
+    const methodAndUrl = request.method
       ? `${request.method} ${request.url ?? ""}`
       : "";
+    // Prefer the DESCRIPTION: line in the tree; method + URL stay in the tooltip.
+    this.description = request.description || methodAndUrl;
     this.contextValue = "lreqRequest";
     this.iconPath = new vscode.ThemeIcon("zap");
-    this.tooltip = `${request.method ?? "?"} ${request.url ?? ""}`;
+    const tooltip = new vscode.MarkdownString();
+    tooltip.appendCodeblock(methodAndUrl || request.id, "lreq");
+    if (request.description) {
+      tooltip.appendMarkdown(request.description);
+    }
+    this.tooltip = tooltip;
     this.command = {
       command: "vscode.open",
       title: "Open request",

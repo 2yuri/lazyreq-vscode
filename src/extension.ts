@@ -155,6 +155,53 @@ export function activate(context: vscode.ExtensionContext) {
   );
 
   context.subscriptions.push(
+    vscode.commands.registerCommand("lazyreq.importCurl", async () => {
+      const curl = await vscode.window.showInputBox({
+        title: "LazyReq: Import from curl",
+        prompt: "Paste a curl command — it becomes a request block",
+        placeHolder: `curl https://api.example.com/users -H "Authorization: Bearer …"`,
+        ignoreFocusOut: true,
+      });
+      if (!curl?.trim()) {
+        return;
+      }
+
+      runLazyreq(["import", curl], async (code, stdout, stderr) => {
+        if (code !== 0) {
+          vscode.window.showErrorMessage(
+            `Import failed: ${(stderr || stdout).replace(/^error:\s*/, "").trim()}`
+          );
+          return;
+        }
+
+        const block = stdout.trimEnd() + "\n";
+        const editor = vscode.window.activeTextEditor;
+
+        if (editor && editor.document.languageId === "lazyreq") {
+          // Append to the current collection.
+          const doc = editor.document;
+          const end = doc.lineAt(doc.lineCount - 1).range.end;
+          const separator = doc.getText().trim().length > 0 ? "\n\n" : "";
+          await editor.edit((edit) => edit.insert(end, separator + block));
+          editor.revealRange(
+            new vscode.Range(doc.lineCount - 1, 0, doc.lineCount - 1, 0)
+          );
+        } else {
+          // No .lreq file open — show the block in a new untitled one.
+          const doc = await vscode.workspace.openTextDocument({
+            language: "lazyreq",
+            content: block,
+          });
+          await vscode.window.showTextDocument(doc);
+        }
+
+        const id = /^ID:\s*(.+)$/m.exec(block)?.[1] ?? "request";
+        vscode.window.showInformationMessage(`Imported request "${id}"`);
+      });
+    })
+  );
+
+  context.subscriptions.push(
     vscode.commands.registerCommand(
       "lazyreq.copyAsCurl",
       (a?: unknown, b?: unknown) => {

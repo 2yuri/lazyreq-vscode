@@ -65,6 +65,11 @@
         "command": "lazyreq.refreshTree",
         "title": "Refresh",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "lazyreq.importCurl",
+        "title": "LazyReq: Import from curl",
+        "icon": "$(cloud-download)"
       }
     ],
     "viewsContainers": {
@@ -94,9 +99,14 @@
     "menus": {
       "view/title": [
         {
+          "command": "lazyreq.importCurl",
+          "when": "view == lazyreqRequests",
+          "group": "navigation@1"
+        },
+        {
           "command": "lazyreq.refreshTree",
           "when": "view == lazyreqRequests",
-          "group": "navigation"
+          "group": "navigation@2"
         }
       ],
       "view/item/context": [

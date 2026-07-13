@@ -19,7 +19,7 @@
     },
     {
       "name": "keyword.control",
-      "match": "\\b(VARS|HOOKS|ID|H|M)\\b"
+      "match": "\\b(VARS|HOOKS|ID|DESCRIPTION|H|M)\\b"
     },
     {
       "name": "storage.type",

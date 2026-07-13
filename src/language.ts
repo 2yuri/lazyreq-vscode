@@ -22,25 +22,25 @@ export const FUNCTIONS: FunctionDoc[] = [
     name: "uuid",
     signature: "$uuid()",
     doc: "A random UUID v4. Each occurrence generates a different value.",
-    snippet: "uuid()",
+    snippet: "\\$uuid()",
   },
   {
     name: "fuzz_str",
     signature: "$fuzz_str(len)",
     doc: "A random alphanumeric string of the given length.",
-    snippet: "fuzz_str(${1:12})",
+    snippet: "\\$fuzz_str(${1:12})",
   },
   {
     name: "fuzz_int",
     signature: "$fuzz_int(min, max)",
     doc: "A random integer between min and max (inclusive).",
-    snippet: "fuzz_int(${1:0}, ${2:100})",
+    snippet: "\\$fuzz_int(${1:0}, ${2:100})",
   },
   {
     name: "hmac",
     signature: "$hmac(data, key, algo?, encoding?)",
     doc: "HMAC of `data` with `key`. algo: `sha1` | `sha256` | `sha512` (default sha256); encoding: `hex` | `base64` (default base64). Use `$body` as data to sign the request body.",
-    snippet: "hmac(${1:$body}, ${2:$secret})",
+    snippet: "\\$hmac(${1:\\$body}, ${2:\\$secret})",
   },
 ];
 
@@ -79,6 +79,7 @@ export type LineKind =
   | "var"
   | "hook"
   | "id"
+  | "description"
   | "method"
   | "header"
   | "multipart"
@@ -104,6 +105,7 @@ export interface RequestDef {
   line: number;
   method: string | null;
   url: string | null;
+  description: string | null;
   endLine: number;
 }
 
@@ -166,6 +168,7 @@ export class LreqModel {
             line: i,
             method: null,
             url: null,
+            description: null,
             endLine: i,
           });
           m.order.push(id);
@@ -215,7 +218,12 @@ export class LreqModel {
       } else {
         // section === "REQUEST"
         const req = currentId ? m.requests.get(currentId) : undefined;
-        if (line.startsWith("H:")) {
+        if (line.startsWith("DESCRIPTION:")) {
+          kind = "description";
+          if (req) {
+            req.description = line.slice("DESCRIPTION:".length).trim();
+          }
+        } else if (line.startsWith("H:")) {
           kind = splitKeyValue(line.slice(2)) ? "header" : "invalid";
           if (kind === "invalid") {
             m.problems.push({
@@ -482,7 +490,8 @@ export class LreqCompletionProvider implements vscode.CompletionItemProvider {
           `$req.${id}`,
           vscode.CompletionItemKind.Reference
         );
-        item.insertText = `req.${id}`;
+        // The replace range includes the typed `$`, so insert it back.
+        item.insertText = `$req.${id}`;
         item.range = range;
         item.detail = req?.method ? `${req.method} ${req.url ?? ""}` : "";
         items.push(item);
@@ -495,7 +504,7 @@ export class LreqCompletionProvider implements vscode.CompletionItemProvider {
         `$${v.name}`,
         vscode.CompletionItemKind.Variable
       );
-      item.insertText = v.name;
+      item.insertText = `$${v.name}`;
       item.range = range;
       item.detail = v.value;
       item.sortText = `0${v.name}`;
@@ -507,7 +516,7 @@ export class LreqCompletionProvider implements vscode.CompletionItemProvider {
         `$${h.name}`,
         vscode.CompletionItemKind.Event
       );
-      item.insertText = new vscode.SnippetString(`${h.name}.\${1:field}`);
+      item.insertText = new vscode.SnippetString(`\\$${h.name}.\${1:field}`);
       item.range = range;
       item.detail = `hook → runs \`${h.reqId ?? "?"}\`${
         h.ttl ? `, cached ${h.ttl}s` : ""
@@ -534,7 +543,7 @@ export class LreqCompletionProvider implements vscode.CompletionItemProvider {
       "$env.NAME",
       vscode.CompletionItemKind.Constant
     );
-    env.insertText = new vscode.SnippetString("env.${1:NAME}");
+    env.insertText = new vscode.SnippetString("\\$env.${1:NAME}");
     env.range = range;
     env.documentation = "An environment variable, read at run time";
     env.sortText = "3env";
@@ -544,7 +553,7 @@ export class LreqCompletionProvider implements vscode.CompletionItemProvider {
       "$body",
       vscode.CompletionItemKind.Constant
     );
-    body.insertText = "body";
+    body.insertText = "$body";
     body.range = range;
     body.documentation =
       "The final interpolated body of this request (URLs, headers and multipart values only) — pair with $hmac to sign it";
@@ -570,6 +579,18 @@ export class LreqCompletionProvider implements vscode.CompletionItemProvider {
         items.push(item);
       }
 
+      const description = new vscode.CompletionItem(
+        "DESCRIPTION:",
+        vscode.CompletionItemKind.Snippet
+      );
+      description.insertText = new vscode.SnippetString(
+        "DESCRIPTION: ${1:what this request does}"
+      );
+      description.documentation =
+        "A human-readable description, shown in the LazyReq sidebar and --list";
+      description.sortText = "1D";
+      items.push(description);
+
       const header = new vscode.CompletionItem(
         "H: header",
         vscode.CompletionItemKind.Snippet
@@ -594,7 +615,7 @@ export class LreqCompletionProvider implements vscode.CompletionItemProvider {
       vscode.CompletionItemKind.Snippet
     );
     request.insertText = new vscode.SnippetString(
-      "ID: ${1:name}\n${2:GET} ${3:\\$baseURL/${4:path}}\nH: Content-Type = application/json\n"
+      "ID: ${1:name}\nDESCRIPTION: ${2:what this request does}\n${3:GET} ${4:\\$baseURL/${5:path}}\nH: Content-Type = application/json\n"
     );
     request.documentation = "A new request block";
     request.sortText = "2ID";
@@ -749,7 +770,8 @@ export class LreqSymbolProvider implements vscode.DocumentSymbolProvider {
       symbols.push(
         new vscode.DocumentSymbol(
           id,
-          req.method ? `${req.method} ${req.url ?? ""}` : "",
+          req.description ||
+            (req.method ? `${req.method} ${req.url ?? ""}` : ""),
           vscode.SymbolKind.Function,
           range,
           doc.lineAt(req.line).range
