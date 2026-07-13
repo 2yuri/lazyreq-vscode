@@ -7,16 +7,25 @@
   "displayName": "lazyreq",
   "publisher": "Lazyreq",
   "description": "Simplify HTTP Requests",
-  "version": "0.0.6",
+  "version": "0.1.0",
   "icon": "logo.png",
   "engines": {
-    "vscode": "^1.100.0"
+    "vscode": "^1.75.0"
   },
   "categories": [
     "Other"
   ],
+  "keywords": [
+    "http",
+    "rest",
+    "api",
+    "curl",
+    "client"
+  ],
   "files": [
     "README.md",
+    "LICENSE",
+    "logo.png",
     "out",
     "package.json",
     "syntaxes"
@@ -41,8 +50,22 @@
       {
         "command": "lazyreq.runRequest",
         "title": "Run Request"
+      },
+      {
+        "command": "lazyreq.copyAsCurl",
+        "title": "Copy as curl"
       }
     ],
+    "configuration": {
+      "title": "lazyreq",
+      "properties": {
+        "lazyreq.path": {
+          "type": "string",
+          "default": "lazyreq",
+          "description": "Path to the lazyreq binary. Defaults to `lazyreq` on your PATH."
+        }
+      }
+    },
     "grammars": [
       {
         "language": "lazyreq",
@@ -58,15 +81,19 @@
     "pretest": "npm run compile && npm run lint",
     "lint": "eslint src",
     "test": "vscode-test",
-    "deploy": "vsce package"
+    "deploy": "vsce package",
+    "publish:vscode": "vsce publish",
+    "publish:openvsx": "ovsx publish"
   },
   "devDependencies": {
-    "@types/vscode": "^1.100.0",
+    "@types/vscode": "^1.75.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "20.x",
     "@typescript-eslint/eslint-plugin": "^8.31.1",
     "@typescript-eslint/parser": "^8.31.1",
+    "@vscode/vsce": "^3.3.2",
     "eslint": "^9.25.1",
+    "ovsx": "^0.10.1",
     "typescript": "^5.8.3",
     "@vscode/test-cli": "^0.0.10",
     "@vscode/test-electron": "^2.5.2"
